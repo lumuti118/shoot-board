@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shoot Board — apa yang harus saya syuting hari ini?</title>
+<link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+<header>
+  <div class="brand"><span class="flame">●</span> SHOOT&nbsp;BOARD</div>
+  <div class="tag">no chat box · one click · a screen you can shoot from</div>
+</header>
+
+<main>
+  <section id="start">
+    <p class="kicker">Buat kreator Shorts &amp; TikTok yang syuting tiap hari, tanpa modal.</p>
+    <h1>Chat memberimu esai.<br><em>Ini memberimu papan syuting.</em></h1>
+    <div class="chips" id="chips" role="group" aria-label="Niche"></div>
+    <button id="go" class="go">Apa yang harus saya syuting hari ini?</button>
+    <p class="hint" id="mode-hint">Satu klik. Tidak ada yang perlu diketik.</p>
+  </section>
+  <section id="board" aria-live="polite"></section>
+  <details id="raw-wrap" hidden>
+    <summary>Lihat OpenUI Lang yang di-stream server</summary>
+    <pre id="raw"></pre>
+  </details>
+</main>
+<footer>Angka dihitung kode, bukan dikarang model · sudut asli, video orang tidak disalin · <span id="foot-mode"></span></footer>
+<script type="module" src="/app.js"></script>
+</body>
+</html>
