@@ -2,7 +2,7 @@ import { parseOpenUILang, resolve } from "./openui-lang.js";
 
 const NICHES = [["hewan-raksasa", "🐘 Hewan raksasa"], ["nenek-kaya", "👵 Nenek kaya"], ["kurir", "📦 Kurir"]];
 const state = { niche: localStorage.getItem("shootboard-niche") || "hewan-raksasa", angle: 0, hook: 0, duration: 30, format: "Shorts 9:16", done: new Set(), copied: false };
-let tree = null;
+let tree = null, provenance = "";
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -22,6 +22,10 @@ async function load() {
   try {
     const res = await fetch(`/api/board?niche=${encodeURIComponent(state.niche)}&angle=${state.angle}`);
     if (!res.ok) throw new Error(await res.text());
+    const h = res.headers;
+    provenance = h.get("X-Generated-By") === "model"
+      ? `✍️ OpenUI Lang ini DITULIS MODEL LIVE: ${h.get("X-Model")}${h.get("X-Model-Provider") ? " via " + h.get("X-Model-Provider") : ""} · ${h.get("X-Model-Tokens") || "?"} token · ${(Number(h.get("X-Model-Ms"))/1000).toFixed(1)} dtk · ${h.get("X-Generated-At")} · kode cuma memvalidasi angka`
+      : `Papan dari kode (${h.get("X-Generated-By")}) — bukan output model`;
     const reader = res.body.getReader(), dec = new TextDecoder();
     let acc = "";
     for (;;) {
@@ -88,6 +92,7 @@ function render() {
   <div class="board-head"><h2>${esc(p.heading)}</h2>
     <span class="badge ${String(p.mode).startsWith("LIVE") ? "live" : ""}">${esc(p.mode)}</span>
     <span class="angle">${esc(p.niche)} · sudut: <b>${esc(p.angle)}</b></span></div>
+  ${provenance ? `<div class="card provenance">${esc(provenance)}</div>` : ""}
   <div class="grid"><div>
     ${w ? `<article class="card winner"><h3>Yang sedang meledak di niche-mu</h3>
       <div class="winner-top"><div><div class="title">${w.url ? `<a href="${esc(w.url)}" target="_blank" rel="noopener">${esc(w.title)}</a>` : esc(w.title)}</div>
@@ -153,6 +158,6 @@ chips();
 $("#go").onclick = load;
 fetch("/api/health").then((r) => r.json()).then((h) => {
   const live = h.monidKey && h.inspectedEndpoints;
-  $("#mode-hint").textContent = live ? "Satu klik. Data live via Monid." : "Satu klik. Mode demo $0: data contoh fiktif, berlabel jelas — colok key Monid untuk data live.";
-  $("#foot-mode").textContent = live ? "live via Monid" : "demo tanpa key";
+  $("#mode-hint").textContent = h.llm ? `Satu klik. Model live (${h.llmLabel}) menulis OpenUI Lang-nya sekarang; data contoh berlabel jelas.` : live ? "Satu klik. Data live via Monid." : "Satu klik. Mode demo $0: data contoh fiktif, berlabel jelas.";
+  $("#foot-mode").textContent = h.llm ? "model live · data contoh" : live ? "live via Monid" : "demo tanpa key";
 }).catch(() => {});

@@ -8,7 +8,7 @@ list with checkboxes, the questions viewers are asking, and a copy-script
 button. Then they go shoot.
 
 Built for **Burn The Chat: the OpenUI Buildathon** — Application track +
-Best Use of Monid.
+Application track.
 
 ## Run it (no keys, no install, $0)
 
@@ -97,12 +97,40 @@ Keys are server-side env only (`.env.example`); nothing is hardcoded.
 Status today: **no Monid account/key yet, so no live call has been made and
 none is claimed.** That is the next step, and the code path is ready for it.
 
-## Optional model composition
+## Live model path — the model writes the OpenUI Lang
 
-Set `LLM_GENERATE_BOARD=1` plus `LLM_BASE_URL` / `LLM_API_KEY` / `LLM_MODEL`
-(any OpenAI-compatible endpoint — OpenUI Gateway, Nebius, a free tier). The
-system prompt is generated from the component library, facts are passed as
-computed JSON, and validation is as described above.
+**Update, 18 Dec 2026, after organizer feedback.** The demo now runs with the
+live model path ON: `gemini-3.5-flash-lite` on Google Gemini's free tier
+writes the complete OpenUI Lang program on every click.
+
+Crucially, the model is **not given a finished board to copy**. No
+deterministic program, no pre-written hooks, no pre-written shot list enter
+the prompt (`server/llm.js`, and a test asserts it). It receives only:
+
+1. the component contract (names + positional props), and
+2. facts computed in code — ranked videos, outlier scores, questions, receipt.
+
+The angle, headings, hooks, shots and every line of OpenUI Lang are the
+model's own output. Code is the bouncer, not the author: the program must
+parse, carry all eight components, have 3 hooks and 5 shots totalling 30s,
+and repeat every computed fact exactly. On a miss the model gets the
+validator's error and repairs its own program once. If it still fails, the
+deterministic board is served **labelled as a code fallback, never as model
+output**. Provenance is on screen and in response headers (`X-Generated-By`,
+`X-Model`, `X-Model-Tokens`, `X-Model-Ms`, `X-Generated-At`).
+
+```bash
+LLM_GENERATE_BOARD=1 \
+LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai \
+LLM_API_KEY=... LLM_MODEL=gemini-3.5-flash-lite \
+LLM_PROVIDER_LABEL="Google Gemini (free tier)" npm start
+```
+
+Any OpenAI-compatible endpoint works the same way. Verified live 18 Dec 2026:
+two niches, two different model-written boards in one continuous recording
+(2,494 and 3,209 tokens, ~4–5s each), demo data still labelled demo —
+the data is fictional, the model generation is real. Monid live data remains
+the separate next step; no Monid call is claimed.
 
 ## Respect for other creators
 
@@ -116,7 +144,7 @@ else's video, script or thumbnail.
 | `server/score.js` | outlier score, ranking, "why it popped" |
 | `server/monid.js` | Monid client, cache, receipts, inspect-first guard |
 | `server/board.js` | facts → OpenUI Lang |
-| `server/llm.js` | optional model composition + validation |
+| `server/llm.js` | live model writes OpenUI Lang from facts + validator/repair loop |
 | `server/fixtures.js` | fictional demo data + the creator's angle playbook |
 | `public/openui-lang.js` | component contract, streaming-tolerant parser |
 | `public/app.js` | renderer and every tap on the board |

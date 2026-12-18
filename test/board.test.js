@@ -60,3 +60,15 @@ test("validator rejects a chat-shaped or incomplete program", () => {
   assert.equal(validateBoard('root = ShootBoard("a","b","c","d", [])').ok, false);
   assert.equal(validateBoard("just some prose from a model").ok, false);
 });
+
+import { validateModelBoard, systemPrompt } from "../server/llm.js";
+test("model validator: facts exact or rejected; prompt carries no finished board", () => {
+  const niche = NICHES["kurir"];
+  const mode = "OpenUI Lang ditulis MODEL LIVE · TestModel · data: DATA CONTOH — fiktif, bukan live";
+  const receipt = fixtureReceipt("kurir");
+  const built = buildBoard({ nicheKey: "kurir", niche, videos: niche.videos, questions: niche.questions, receipt, mode, angleIndex: 0 });
+  const facts = { niche: niche.label, mode, angleIndex: 0, angleCount: 3, winner: built.winner, ranked: built.ranked.slice(0,5), questions: niche.questions, receipt };
+  assert.ok(validateModelBoard(built.program, facts).ok, "a fact-exact program passes");
+  assert.equal(validateModelBoard(built.program.replace(String(built.winner.outlierScore), "99.9"), facts).ok, false, "invented score rejected");
+  assert.doesNotMatch(systemPrompt(), /Kucing sebesar|Jam 3 pagi|SHAPE EXAMPLE/, "no pre-written board in the prompt");
+});

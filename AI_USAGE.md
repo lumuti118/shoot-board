@@ -25,8 +25,10 @@ to guess what the agent did.
 ## What is NOT AI-generated at runtime
 
 - **Every number.** Views, channel size, age, outlier score and ranking come
-  from data plus `server/score.js`. The optional LLM path is rejected if it
-  alters the winner title or the computed score.
+  from data plus `server/score.js`. The live model path (on in the 18 Dec demo,
+  gemini-3.5-flash-lite) writes the whole OpenUI Lang program, angle, hooks
+  and shots from those facts plus the component contract only — no finished
+  board is in its prompt — and is rejected if it alters any computed fact.
 - **The demo data is fictional and labelled as fictional** on screen, in the
   receipt and here. It is not scraped, not real channels, and not presented
   as live. No Monid call had been made at the time of this build (no account
